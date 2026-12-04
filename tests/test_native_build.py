@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class NativeBuildTests(unittest.TestCase):
     def test_pinned_source_and_patch(self):
         provenance = json.loads((ROOT / "toolbox-provenance.json").read_text())
-        self.assertEqual(provenance["tag"], "v1.18.0")
-        self.assertEqual(provenance["commit"], "24762d91babd43d91afc3daeeece1cb446266c54")
+        self.assertEqual(provenance["tag"], "v1.19.0")
+        self.assertEqual(provenance["commit"], "e396fc7d4787ac3aaa9b369764d91e4f9241ba9e")
         self.assertIn("@sha256:", provenance["go_image"])
         for entry in (provenance, provenance["driver"]):
             self.assertEqual(
@@ -44,7 +44,9 @@ class NativeBuildTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(binary).hexdigest(), details["sha256"])
 
     def test_minimal_import_build(self):
-        script = ((ROOT / "scripts/build_toolbox.sh").read_text() + (ROOT / "scripts/build_inside.sh").read_text())
+        script = (ROOT / "scripts/build_toolbox.sh").read_text() + (
+            ROOT / "scripts/build_inside.sh"
+        ).read_text()
         self.assertIn("= 2", script)
         self.assertIn("sources/neo4j", script)
         self.assertIn("neo4jcypher", script)
