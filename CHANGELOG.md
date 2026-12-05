@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.21 - 2026-12-05
+
+- Update OpenTelemetry contrib instrumentation and propagators and `golang.org/x/crypto` to v0.60.0.
+- Rebuild the Linux AMD64 and ARM64 native payloads from the reviewed Go module lock.
+
 ## 1.0.20 - 2026-12-04
 
 - Update the pinned Toolbox source to v1.19.0 and rebase the connector and approved profile patches.
