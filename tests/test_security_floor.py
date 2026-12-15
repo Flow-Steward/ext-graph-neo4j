@@ -44,19 +44,19 @@ def test_shipped_binary_dependency_security_floor(target):
 @pytest.mark.parametrize("target", ["linux-amd64", "linux-arm64"])
 def test_shipped_binary_go_security_floor(target):
     version, _, _ = NATIVE.build_info(ROOT / "bin" / target / "toolbox")
-    assert version == "go1.27.4", version
+    assert version == "go1.27.5", version
 
 
 def test_native_dependency_baseline_digest():
     baseline = ROOT / "scripts/patches/0000-security-baseline.patch"
     assert hashlib.sha256(baseline.read_bytes()).hexdigest() == (
-        "d86d44fa2476a26c902439021c1a40b9c6e3f4069b3bddc1acd962fdd80bf35c"
+        "1330d09f554c89e0828d33cee7e5f2e74d3ab7b86455327adec7a8dbf95656ba"
     )
     info = json.loads((ROOT / "toolbox-provenance.json").read_text())
     assert info["security_baseline"]["sha256"] == hashlib.sha256(baseline.read_bytes()).hexdigest()
 
 
-@pytest.mark.parametrize("version", ["go1.26.2", "go1.27.0", "go1.27.1", "go1.27.3"])
+@pytest.mark.parametrize("version", ["go1.26.2", "go1.27.0", "go1.27.1", "go1.27.3", "go1.27.4"])
 def test_security_floor_rejects_unreviewed_compiler(version):
     with pytest.raises(ValueError, match="compiler"):
         NATIVE.check_security_floor(version, {"golang.org/x/net": "v0.62.0"}, "")
@@ -66,7 +66,7 @@ def test_security_floor_rejects_unreviewed_compiler(version):
 def test_security_floor_rejects_unreviewed_local_replacement(name):
     with pytest.raises(ValueError, match="unmodeled replacement"):
         NATIVE.check_security_floor(
-            "go1.27.4", {name: "v9.9.9"}, f"dep\t{name}\tv9.9.9\t\n=>\t/tmp/unreviewed\t(devel)\t\n"
+            "go1.27.5", {name: "v9.9.9"}, f"dep\t{name}\tv9.9.9\t\n=>\t/tmp/unreviewed\t(devel)\t\n"
         )
 
 
@@ -75,5 +75,5 @@ def test_security_floor_rejects_unmodeled_neo4j_replacement(path, version):
     name = "github.com/neo4j/neo4j-go-driver/v6"
     with pytest.raises(ValueError, match="unmodeled replacement"):
         NATIVE.check_security_floor(
-            "go1.27.4", {name: "v6.4.0"}, f"dep\t{name}\tv6.4.0\t\n=>\t{path}\t{version}\t\n"
+            "go1.27.5", {name: "v6.4.0"}, f"dep\t{name}\tv6.4.0\t\n=>\t{path}\t{version}\t\n"
         )

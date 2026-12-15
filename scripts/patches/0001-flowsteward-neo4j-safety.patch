@@ -1,5 +1,5 @@
-Flow Steward Neo4j safety port for MCP Toolbox v1.19.0
-Upstream commit: e396fc7d4787ac3aaa9b369764d91e4f9241ba9e
+Flow Steward Neo4j safety port for MCP Toolbox v1.20.0
+Upstream commit: a06773c5df4df550eec0bc52e43f3d336a70c5b5
 
 diff --git a/internal/sources/neo4j/flowsteward_callpath_test.go b/internal/sources/neo4j/flowsteward_callpath_test.go
 new file mode 100644
@@ -367,7 +367,7 @@ index 0000000000000000000000000000000000000000..4bcdda3128c4258b2e8598b5ed8c3def
 +	conn.Close()
 +}
 diff --git a/internal/sources/neo4j/neo4j.go b/internal/sources/neo4j/neo4j.go
-index e534fe4e7d3e8bc448a839462495a785cfa2cceb..735fc671a6008a53a2e3534d7707d86305851d5c 100644
+index 9b8860c74ad1fa2a95c6afc6b8938adc3dbc6e99..5f5f41433a056d9242026f393d58bb505062fbd2 100644
 --- a/internal/sources/neo4j/neo4j.go
 +++ b/internal/sources/neo4j/neo4j.go
 @@ -17,6 +17,7 @@ package neo4j
@@ -417,13 +417,12 @@ index e534fe4e7d3e8bc448a839462495a785cfa2cceb..735fc671a6008a53a2e3534d7707d863
  		return nil, fmt.Errorf("unable to connect successfully: %w", err)
  	}
  
-@@ -128,40 +132,53 @@ func (s *Source) RunQuery(ctx context.Context, cypherStr string, params map[stri
+@@ -128,39 +132,53 @@ func (s *Source) RunQuery(ctx context.Context, cypherStr string, params map[stri
  		cypherStr = "EXPLAIN " + cypherStr
  	}
  
--	config := neo4j.ExecuteQueryWithDatabase(s.Neo4jDatabase())
 -	results, err := neo4j.ExecuteQuery[*neo4j.EagerResult](ctx, s.Neo4jDriver(), cypherStr, params,
--		neo4j.EagerResultTransformer, config)
+-		neo4j.EagerResultTransformer, executeQueryOptions(s.Neo4jDatabase(), readOnly)...)
 +	// Explicit transactions run once; bounded-result failures roll back before commit.
 +	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 +	defer cancel()
@@ -499,7 +498,7 @@ index e534fe4e7d3e8bc448a839462495a785cfa2cceb..735fc671a6008a53a2e3534d7707d863
  	}
  
  	return out, nil
-@@ -185,11 +202,15 @@ func addPlanChildren(p neo4j.Plan) []map[string]any {
+@@ -196,11 +214,15 @@ func addPlanChildren(p neo4j.Plan) []map[string]any {
  	return children
  }
  
@@ -516,7 +515,7 @@ index e534fe4e7d3e8bc448a839462495a785cfa2cceb..735fc671a6008a53a2e3534d7707d863
  	auth := neo4j.BasicAuth(user, password, "")
  	userAgent, err := util.UserAgentFromContext(ctx)
  	if err != nil {
-@@ -197,6 +218,12 @@ func initNeo4jDriver(ctx context.Context, tracer trace.Tracer, uri, user, passwo
+@@ -208,6 +230,12 @@ func initNeo4jDriver(ctx context.Context, tracer trace.Tracer, uri, user, passwo
  	}
  	driver, err := neo4j.NewDriver(uri, auth, func(config *neo4jconf.Config) {
  		config.UserAgent = userAgent
