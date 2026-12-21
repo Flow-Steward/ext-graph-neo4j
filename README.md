@@ -99,7 +99,7 @@ python3 scripts/package_extension.py --runtime-target linux-amd64
 python3 scripts/package_extension.py --runtime-target linux-arm64
 ```
 
-The build pins Toolbox v1.20.0 commit `a06773c5df4df550eec0bc52e43f3d336a70c5b5`, Go image by digest, and Neo4j Go driver v6.4.0 by its Go module sum. Source and driver patch hashes, exact imported packages, executable SHA-256 and sizes are in `toolbox-provenance.json`. Native binaries are omitted from Git history. Package from a clean checkout of the reviewed commit. The packager adds only the selected, verified binary and its declared provenance to the committed source files. Unexpected checkout files stop packaging. Packaging is deterministic and enforces the installer's 50MiB compressed/150MiB unpacked limits.
+The build pins Toolbox v1.21.0 commit `546b0a379687e9128fd5016205992b290969e7cf`, Go image by digest, and Neo4j Go driver v6.4.0 by its Go module sum. Source and driver patch hashes, exact imported packages, executable SHA-256 and sizes are in `toolbox-provenance.json`. Native binaries are omitted from Git history. Package from a clean checkout of the reviewed commit. The packager adds only the selected, verified binary and its declared provenance to the committed source files. Unexpected checkout files stop packaging. Packaging is deterministic and enforces the installer's 50MiB compressed/150MiB unpacked limits.
 
 From a Flow Steward checkout, run the container gate:
 
@@ -138,4 +138,4 @@ The following integration coverage requires a separate environment and is not pa
 
 - `tests/test_live.py`: Opt-in live provider/server test requires external credentials or a disposable service fixture.
 
-Native CI builds Toolbox v1.20.0 from its pinned official source commit. Set `TOOLBOX_SOURCE` or `FS_TOOLBOX_SOURCE_DIR` only to an exact clean checkout. Generated native payloads and provenance are produced during CI and included in each target archive.
+Native CI builds Toolbox v1.21.0 from its pinned official source commit. Set `TOOLBOX_SOURCE` or `FS_TOOLBOX_SOURCE_DIR` only to an exact clean checkout. Generated native payloads and provenance are produced during CI and included in each target archive.
